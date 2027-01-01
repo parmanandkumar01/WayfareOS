@@ -20,13 +20,34 @@ def make_final_agent(
     llm: Any | None = None,
     *,
     include_weather: bool = False,
+    include_review: bool = False,
 ) -> StateNodeFn:
     """Build the final brochure-style travel plan formatter node."""
 
     def final_agent(state: TravelState) -> dict[str, Any]:
         active_llm = llm if llm is not None else get_llm()
         weather_text = state.get("weather_results", "").strip()
+        budget_text = state.get("budget_results", "").strip()
+        constraints = state.get("trip_constraints") or {}
         show_weather = include_weather or bool(weather_text)
+
+        review_block = ""
+        if include_review:
+            if state.get("approved", False):
+                review_block = (
+                    "\nHuman Review:\n"
+                    "The traveler approved the draft. Preserve its choices while polishing it.\n"
+                )
+            else:
+                feedback = state.get("human_feedback", "").strip()
+                review_block = (
+                    "\nHuman Review:\n"
+                    "The traveler requested revisions. Apply this feedback carefully:\n"
+                    f"{feedback or 'Tighten and improve the draft before finalizing.'}\n"
+                )
+
+        constraints_block = f"\nTrip Constraints:\n{constraints}\n" if constraints else ""
+        budget_block = f"\nBudget Analysis:\n{budget_text}\n" if budget_text else ""
 
         if show_weather:
             weather_data_block = (
@@ -79,14 +100,17 @@ def make_final_agent(
 
         prompt = (
             "Write the final client-ready travel plan using ONLY the data below "
-            "(mark any price estimate clearly as approximate).\n\n"
-            f"User Request:\n{state['user_query']}\n\n"
+            "(mark any price estimate clearly as approximate).\n"
+            f"{review_block}\n"
+            f"User Request:\n{state['user_query']}\n"
+            f"{constraints_block}\n"
             f"Flights:\n{state.get('flight_results', '')}\n\n"
             f"Hotels:\n{state.get('hotel_results', '')}\n"
-            f"{weather_data_block}\n"
+            f"{weather_data_block}"
+            f"{budget_block}\n"
             f"Draft Itinerary:\n{state.get('itinerary', '')}\n\n"
-            "Use this exact clean Markdown structure (TripMate brochure format):\n\n"
-            "# <Destination> — <N>-Day Travel Plan\n\n"
+            "Use this exact clean Markdown structure (brochure format):\n\n"
+            "# <Destination> - <N>-Day Travel Plan\n\n"
             f"{sections_block}"
             "Tone & length rules:\n"
             "- Zero intro chatter before `#` and zero sign-off after the last section.\n"
@@ -99,6 +123,7 @@ def make_final_agent(
             prompt,
         )
         return {
+            "final_response": final_text,
             "messages": [AIMessage(content=final_text)],
             "llm_calls": state.get("llm_calls", 0) + 1,
         }

@@ -53,6 +53,10 @@ def make_itinerary_agent(
         )
         return {
             "itinerary": itinerary_text,
+            "approval_request": (
+                "Review the draft itinerary. Approve it to generate the final plan, "
+                "or add feedback to revise it."
+            ),
             "messages": [AIMessage(content=itinerary_text)],
             "llm_calls": state.get("llm_calls", 0) + 1,
         }
