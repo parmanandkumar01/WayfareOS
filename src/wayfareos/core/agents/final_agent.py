@@ -31,7 +31,7 @@ def make_final_agent(
             "5. Estimated Budget\n"
             "6. Final Recommendations\n\n"
             "Important:\n"
-            "- Be clear and practical.\n"
+            "- Be clear and practical (roughly 450-650 words total).\n"
             "- Mention that live flight APIs may not provide ticket prices when unavailable.\n"
             "- Keep the response useful for real travel planning."
         )

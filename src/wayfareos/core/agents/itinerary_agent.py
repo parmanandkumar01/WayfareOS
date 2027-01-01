@@ -22,7 +22,8 @@ def make_itinerary_agent(
             f"User Query:\n{state['user_query']}\n\n"
             f"Flight Results:\n{state['flight_results']}\n\n"
             f"Hotel Results:\n{state['hotel_results']}\n\n"
-            "Make the itinerary practical, budget-aware, and easy to follow."
+            "Make the itinerary practical, budget-aware, and easy to follow. "
+            "Keep it concise (under 350 words)."
         )
         itinerary_text = invoke_text(
             active_llm,

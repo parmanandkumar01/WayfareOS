@@ -32,11 +32,16 @@ def test_get_llm_caches_and_refreshes_on_change(
     clean_env: pytest.MonkeyPatch,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    created: list[tuple[str, str]] = []
+    created: list[tuple[str, str, int | None]] = []
 
     class _StubChatGroq:
-        def __init__(self, model: str, api_key: str) -> None:
-            created.append((model, api_key))
+        def __init__(
+            self,
+            model: str,
+            api_key: str,
+            max_tokens: int | None = None,
+        ) -> None:
+            created.append((model, api_key, max_tokens))
 
     monkeypatch.setattr(llm, "ChatGroq", _StubChatGroq)
     monkeypatch.setattr(llm, "configure_ssl", lambda: "dummy-ca.pem")
@@ -49,9 +54,30 @@ def test_get_llm_caches_and_refreshes_on_change(
     assert first is second
 
     clean_env.setenv("GROQ_MODEL", "model-b")
+    clean_env.setenv("GROQ_MAX_TOKENS", "700")
     third = llm.get_llm()
     assert third is not first
-    assert created == [("model-a", "key-1"), ("model-b", "key-1")]
+    assert created == [
+        ("model-a", "key-1", None),
+        ("model-b", "key-1", 700),
+    ]
+
+
+def test_get_groq_max_tokens_validates_positive_int(
+    clean_env: pytest.MonkeyPatch,
+) -> None:
+    assert llm.get_groq_max_tokens() is None
+
+    clean_env.setenv("GROQ_MAX_TOKENS", "850")
+    assert llm.get_groq_max_tokens() == 850
+
+    clean_env.setenv("GROQ_MAX_TOKENS", "abc")
+    with pytest.raises(ValueError, match="positive integer"):
+        llm.get_groq_max_tokens()
+
+    clean_env.setenv("GROQ_MAX_TOKENS", "0")
+    with pytest.raises(ValueError, match="positive integer"):
+        llm.get_groq_max_tokens()
 
 
 def test_normalize_postgres_url_respects_local_and_existing_sslmode() -> None:

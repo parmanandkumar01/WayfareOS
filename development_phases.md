@@ -125,7 +125,7 @@ Kabhi real API keys chat, logs, ya git mein print/commit nahi karni hain.
 | **1** | **V1** | Flight Tool (AviationStack REST + NLP Route Parser) | `requests`, `airportsdata`, `pycountry` | ✅ Done |
 | **2** | **V1** | Hotel Tool (Lazy Tavily SDK Search) | `tavily-python` | ✅ Done |
 | **3** | **V1** | LangGraph V1 Workflow & Lazy Checkpointer | `langgraph`, `langchain-core`, `langchain-groq`, `langgraph-checkpoint-sqlite` *(opt extra: `postgres`)* | ✅ Done |
-| **4** | **V1** | Streamlit V1 UI & Components | `streamlit` | ⏳ Pending |
+| **4** | **V1** | Streamlit V1 UI & Components | `streamlit` | ✅ Done |
 | **5** | **V1** | V1 Verification, README & `v1.0.0` Gate | *(none)* | ⏳ Pending |
 | **6** | **V2** | Custom OpenWeather FastMCP Server | `mcp` | ⏳ Pending |
 | **7** | **V2** | Isolated Multi-Server MCP Client & Sync Bridge | `langchain-mcp-adapters` | ⏳ Pending |
