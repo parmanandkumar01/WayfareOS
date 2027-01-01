@@ -1,27 +1,29 @@
-"""TripMate-styled planner input card with Online pill and quick prompts."""
+"""Trip input form component with plain sample requests."""
+
+import html
 
 import streamlit as st
 
-# ======================== Quick Prompt Presets ========================
+# ======================== Sample Requests ========================
 
-QUICK_PROMPTS: tuple[tuple[str, str], ...] = (
+SAMPLE_PROMPTS: tuple[tuple[str, str], ...] = (
     (
-        "Japan Trip",
+        "Japan, 7 days",
         (
-            "Plan a complete 7 days Japan trip from Delhi including flights, "
-            "hotels and sightseeing under 2 lakhs."
+            "Plan a 7-day trip to Japan from Delhi with flights, hotels, "
+            "and sightseeing under 2 lakhs."
         ),
     ),
     (
-        "Dubai Trip",
-        "Plan a 5 days Dubai trip from Delhi with flights, hotels and sightseeing.",
+        "Dubai, 5 days",
+        "Plan a 5-day trip to Dubai from Delhi with flights, hotels, and sightseeing.",
     ),
     (
-        "Thailand Trip",
-        "Plan a 7 days Thailand trip from Delhi with budget hotels and sightseeing.",
+        "Thailand, 7 days",
+        "Plan a 7-day trip to Thailand from Delhi with budget hotels and sightseeing.",
     ),
     (
-        "Global Flights",
+        "Flight lookup",
         "Give me all country flight info.",
     ),
 )
@@ -30,7 +32,7 @@ QUICK_PROMPTS: tuple[tuple[str, str], ...] = (
 # ======================== Callbacks ========================
 
 
-def _apply_quick_prompt(
+def _apply_sample_prompt(
     prompt_key: str,
     prompt_text: str,
 ) -> None:
@@ -41,55 +43,53 @@ def _apply_quick_prompt(
 # ======================== Input Renderer ========================
 
 
-def render_planner_input(prompt_key: str) -> tuple[bool, str]:
-    """Render TripMate-style glass planner card with textarea, CTA, and pills."""
+def render_planner_input(
+    prompt_key: str,
+    mode_label: str,
+) -> tuple[bool, str]:
+    """Render clean trip request card with textarea, submit button, and examples."""
+    safe_mode = html.escape(mode_label)
     with st.container(key="planner_card"):
         st.markdown(
-            """
+            f"""
             <div class="wf-card-header">
                 <div>
-                    <h2>Where do you want to go?</h2>
-                    <p>Example: Plan a complete 7 days Japan trip from Delhi under 2 lakhs.</p>
+                    <h2>Trip details</h2>
+                    <p>Include destination, origin city, number of days, and rough budget.</p>
                 </div>
-                <div class="wf-status-pill">
-                    <span class="wf-status-dot"></span>
-                    Online
-                </div>
+                <div class="wf-mode-label">{safe_mode}</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
         input_col, btn_col = st.columns(
-            [4.4, 1.15],
+            [4.3, 1.2],
             vertical_alignment="bottom",
         )
         with input_col:
             user_prompt = st.text_area(
-                label="Travel Request",
+                label="Trip request",
                 key=prompt_key,
-                height=132,
-                placeholder=(
-                    "Plan a complete 7 days Japan trip including flights, "
-                    "hotels and sightseeing under 2 lakhs..."
-                ),
+                height=118,
+                placeholder="Example: 7 days in Japan from Delhi, budget around 2 lakhs.",
                 label_visibility="collapsed",
             )
         with btn_col, st.container(key="send_btn"):
             submitted = st.button(
-                "Generate Plan",
+                "Build itinerary",
                 type="primary",
                 width="stretch",
             )
 
         with st.container(key="quick_prompts_row"):
-            columns = st.columns(len(QUICK_PROMPTS))
-            for col, (label, preset_text) in zip(columns, QUICK_PROMPTS, strict=True):
+            columns = st.columns(len(SAMPLE_PROMPTS))
+            for col, (label, preset_text) in zip(columns, SAMPLE_PROMPTS, strict=True):
                 with col:
                     st.button(
                         label,
-                        key=f"quick_prompt_{label.lower().replace(' ', '_')}",
-                        on_click=_apply_quick_prompt,
+                        key=f"sample_prompt_{label.lower().replace(', ', '_').replace(' ', '_')}",
+                        on_click=_apply_sample_prompt,
                         args=(prompt_key, preset_text),
                         width="stretch",
                     )

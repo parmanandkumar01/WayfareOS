@@ -1,4 +1,4 @@
-"""TripMate-styled travel plan view with Weather tab and brochure card."""
+"""Structured itinerary view with download, copy text, and detail tabs."""
 
 import html
 import re
@@ -16,8 +16,8 @@ def build_export_filename(thread_id: str) -> str:
     return f"wayfareos_plan_{safe_id}.md"
 
 
-def _render_white_sheet(content: str, fallback: str) -> None:
-    """Render Markdown inside a TripMate-style white printable brochure card."""
+def _render_report_sheet(content: str, fallback: str) -> None:
+    """Render Markdown inside a clean light report panel."""
     with st.container(key="pdf_sheet"):
         st.markdown(content or fallback)
 
@@ -29,7 +29,7 @@ def render_results_view(
     result: Mapping[str, Any] | None,
     error_message: str | None,
 ) -> None:
-    """Render friendly error or TripMate-style multi-tab result card."""
+    """Render error message or structured travel plan card."""
     if error_message:
         st.error(error_message)
 
@@ -57,11 +57,11 @@ def render_results_view(
                 f"""
                 <div class="wf-card-header" style="margin-bottom: 6px;">
                     <div>
-                        <h2>Your AI Travel Plan</h2>
+                        <h2>Travel plan</h2>
                         <p>
-                            Thread ID: {safe_thread_text}
-                            &nbsp;·&nbsp; Mode: {safe_mode_text}
-                            &nbsp;·&nbsp; LLM Calls: {llm_calls}
+                            Thread: {safe_thread_text} |
+                            Mode: {safe_mode_text} |
+                            LLM calls: {llm_calls}
                         </p>
                     </div>
                 </div>
@@ -70,7 +70,7 @@ def render_results_view(
             )
         with action_col, st.container(key="download_md_btn"):
             st.download_button(
-                label="Download (.md)",
+                label="Download Markdown",
                 data=answer,
                 file_name=build_export_filename(thread_id),
                 mime="text/markdown",
@@ -79,20 +79,20 @@ def render_results_view(
 
         tab_plan, tab_flights, tab_hotels, tab_weather, tab_itinerary = st.tabs(
             [
-                "Travel Plan",
+                "Itinerary",
                 "Flights",
                 "Hotels",
                 "Weather",
-                "Draft Notes",
+                "Working notes",
             ]
         )
 
         with tab_plan:
-            _render_white_sheet(
+            _render_report_sheet(
                 answer,
                 "No final travel plan was returned.",
             )
-            with st.expander("Copy-Friendly Markdown"):
+            with st.expander("Raw Markdown for copy"):
                 st.code(
                     answer,
                     language="markdown",
@@ -107,8 +107,8 @@ def render_results_view(
         with tab_weather:
             st.markdown(
                 weather_results
-                or "Weather lookup is enabled in **V2 (MCP + Weather)** workflow mode."
+                or "Weather lookup runs when version V2 (MCP and weather) is selected."
             )
 
         with tab_itinerary:
-            st.markdown(itinerary or "No draft itinerary available.")
+            st.markdown(itinerary or "No working draft available.")

@@ -1,4 +1,4 @@
-"""Sidebar component with workflow switcher, MCP health panel, and resets."""
+"""Sidebar component with version switcher, connection checks, and reset control."""
 
 from collections.abc import Callable, Mapping
 from typing import Any
@@ -10,14 +10,14 @@ from wayfareos.config import get_default_origin_iata, get_env_status
 # ======================== Constants ========================
 
 WORKFLOW_MODES: tuple[str, ...] = (
-    "V2 (MCP + Weather)",
-    "V1 (Direct REST/SDK)",
+    "V2 (MCP and weather)",
+    "V1 (Direct APIs)",
 )
 
 KEY_LABELS: tuple[tuple[str, str], ...] = (
-    ("GROQ_API_KEY", "Groq LLM"),
+    ("GROQ_API_KEY", "Groq"),
     ("AVIATIONSTACK_API_KEY", "AviationStack"),
-    ("TAVILY_API_KEY", "Tavily Search"),
+    ("TAVILY_API_KEY", "Tavily"),
     ("OPENWEATHER_API_KEY", "OpenWeather"),
 )
 
@@ -32,61 +32,60 @@ def render_sidebar(
     on_new_trip: Callable[[], None],
     on_check_mcp: Callable[[], None],
 ) -> str:
-    """Render version switcher, runtime defaults, key flags, and MCP diagnostics."""
+    """Render workflow selector, runtime settings, connection checks, and key flags."""
     env_status = get_env_status()
-    persistence_mode = "PostgreSQL" if env_status["DATABASE_URL"] else "Local SQLite"
+    persistence_mode = "PostgreSQL" if env_status["DATABASE_URL"] else "SQLite"
 
     with st.sidebar:
-        st.markdown("### ✈️ WayfareOS")
-        st.caption("Version **V2** · LangGraph + MCP")
+        st.markdown("### WayfareOS")
+        st.caption("Trip planner workspace")
         st.divider()
 
         selected_mode = st.selectbox(
-            label="Workflow Version",
+            label="Version",
             options=WORKFLOW_MODES,
             key=workflow_mode_key,
         )
 
-        st.markdown("**Runtime Settings**")
-        st.write(f"Default origin: `{get_default_origin_iata()}`")
-        st.write(f"Persistence: `{persistence_mode}`")
+        st.markdown("**Settings**")
+        st.write(f"Origin airport: `{get_default_origin_iata()}`")
+        st.write(f"Storage: `{persistence_mode}`")
         if thread_id:
             st.write(f"Thread: `{thread_id}`")
 
         st.button(
-            "Start New Trip",
+            "New trip",
             on_click=on_new_trip,
             width="stretch",
         )
 
         st.divider()
-        st.markdown("**MCP Server Health**")
+        st.markdown("**MCP servers**")
         st.button(
-            "Check MCP Connections",
+            "Check connections",
             on_click=on_check_mcp,
             width="stretch",
         )
 
         if mcp_health is None:
-            st.caption("Click above to probe Tavily, AviationStack, and Weather MCP.")
+            st.caption("Run a check to verify Tavily, AviationStack, and Weather.")
         else:
             for server_name, info in mcp_health.items():
                 is_ok = bool(info.get("ok"))
-                icon = "✅" if is_ok else "❌"
-                tools = info.get("tools") or []
                 if is_ok:
-                    tools_text = ", ".join(tools) if tools else "no tools"
-                    st.write(f"{icon} **{server_name}** — `{tools_text}`")
+                    tools = info.get("tools") or []
+                    tools_text = ", ".join(tools) if tools else "none"
+                    st.write(f"**{server_name}**: Connected (`{tools_text}`)")
                 else:
                     error_text = str(info.get("error") or "Connection failed")
-                    st.write(f"{icon} **{server_name}** — {error_text}")
+                    st.write(f"**{server_name}**: Unavailable ({error_text})")
 
         st.divider()
-        st.markdown("**API Key Readiness**")
+        st.markdown("**API keys**")
         for env_key, label in KEY_LABELS:
-            badge = "✅" if env_status[env_key] else "⚠️"
-            st.write(f"{badge} {label}")
+            state_text = "Ready" if env_status[env_key] else "Missing"
+            st.write(f"**{label}**: {state_text}")
 
-        st.caption("Values are never shown — presence flags only.")
+        st.caption("Only presence status is displayed.")
 
     return selected_mode

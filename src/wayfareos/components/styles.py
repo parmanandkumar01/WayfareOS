@@ -1,8 +1,8 @@
-"""TripMate-inspired dark glass and white brochure CSS for WayfareOS."""
+"""Dark glass theme with white report sheet and zero decorative symbols."""
 
-TRIPMATE_CSS: str = """
+APP_CSS: str = """
 <style>
-/* ======================== Page Background & Layout ======================== */
+/* ======================== Page Background & Typography ======================== */
 .stApp {
     background:
         radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.24), transparent 34%),
@@ -20,34 +20,66 @@ header[data-testid="stHeader"] {
 .block-container {
     max-width: 1120px;
     padding-top: 2.2rem;
-    padding-bottom: 2.5rem;
+    padding-bottom: 2.6rem;
 }
 
-/* ======================== Hero Section ======================== */
-.wf-hero {
+/* ======================== Dark Sidebar ======================== */
+[data-testid="stSidebar"] {
+    background: #0b1426;
+    border-right: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] span,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] h3,
+[data-testid="stSidebar"] strong {
+    color: #e2e8f0;
+}
+
+[data-testid="stSidebar"] code {
+    color: #93c5fd;
+    background: rgba(30, 41, 59, 0.85);
+}
+
+[data-testid="stSidebar"] button {
+    background: rgba(30, 41, 59, 0.85) !important;
+    border: 1px solid rgba(148, 163, 184, 0.3) !important;
+    color: #f1f5f9 !important;
+    border-radius: 10px !important;
+}
+
+[data-testid="stSidebar"] button:hover {
+    background: rgba(59, 130, 246, 0.25) !important;
+    border-color: rgba(96, 165, 250, 0.6) !important;
+}
+
+/* ======================== Masthead / Hero ======================== */
+.wf-masthead {
     text-align: center;
     margin: 0 auto 2rem auto;
 }
 
-.wf-badge {
+.wf-wordmark {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 9px 18px;
+    padding: 8px 18px;
     border-radius: 999px;
     border: 1px solid rgba(148, 163, 184, 0.35);
     background: rgba(15, 23, 42, 0.72);
     backdrop-filter: blur(16px);
     color: #c4b5fd;
-    font-size: 0.92rem;
+    font-size: 0.86rem;
     font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     margin-bottom: 18px;
 }
 
-.wf-hero h1 {
-    font-size: clamp(2.2rem, 5.2vw, 4.35rem);
-    line-height: 1.04;
-    letter-spacing: -0.05em;
+.wf-masthead h1 {
+    font-size: clamp(2.2rem, 5.2vw, 4.2rem);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
     font-weight: 800;
     margin: 0 0 14px 0;
     background: linear-gradient(135deg, #ffffff 0%, #93c5fd 52%, #c084fc 100%);
@@ -55,11 +87,11 @@ header[data-testid="stHeader"] {
     -webkit-text-fill-color: transparent;
 }
 
-.wf-hero p {
-    max-width: 740px;
+.wf-masthead p {
+    max-width: 720px;
     margin: 0 auto;
     color: #cbd5e1;
-    font-size: 1.05rem;
+    font-size: 1.04rem;
     line-height: 1.65;
 }
 
@@ -86,21 +118,20 @@ header[data-testid="stHeader"] {
 .wf-card-header h2 {
     margin: 0 0 6px 0;
     font-size: 1.4rem;
-    font-weight: 800;
+    font-weight: 700;
     color: #f8fafc;
 }
 
 .wf-card-header p {
     margin: 0;
     color: #94a3b8;
-    font-size: 0.96rem;
+    font-size: 0.95rem;
     line-height: 1.5;
 }
 
-.wf-status-pill {
+.wf-mode-label {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
     padding: 7px 14px;
     border-radius: 999px;
     background: rgba(34, 197, 94, 0.12);
@@ -111,15 +142,7 @@ header[data-testid="stHeader"] {
     white-space: nowrap;
 }
 
-.wf-status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #22c55e;
-    box-shadow: 0 0 14px #22c55e;
-}
-
-/* ======================== Prompt Input & CTA ======================== */
+/* ======================== Inputs & Buttons ======================== */
 .st-key-planner_card textarea {
     background: rgba(2, 6, 23, 0.68) !important;
     border: 1px solid rgba(148, 163, 184, 0.26) !important;
@@ -135,14 +158,18 @@ header[data-testid="stHeader"] {
     box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.18) !important;
 }
 
+.st-key-planner_card textarea::placeholder {
+    color: #64748b !important;
+}
+
 .st-key-send_btn button {
-    min-height: 132px;
+    min-height: 118px;
     border: none !important;
     border-radius: 20px !important;
     background: linear-gradient(135deg, #2563eb, #7c3aed) !important;
     color: #ffffff !important;
-    font-weight: 800 !important;
-    font-size: 1rem !important;
+    font-weight: 700 !important;
+    font-size: 0.98rem !important;
     box-shadow: 0 18px 36px rgba(37, 99, 235, 0.35) !important;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -152,13 +179,12 @@ header[data-testid="stHeader"] {
     box-shadow: 0 22px 46px rgba(124, 58, 237, 0.42) !important;
 }
 
-/* ======================== Quick Prompt Pills ======================== */
 .st-key-quick_prompts_row button {
     background: rgba(30, 41, 59, 0.72) !important;
     border: 1px solid rgba(148, 163, 184, 0.25) !important;
     border-radius: 999px !important;
     color: #dbeafe !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
     font-size: 0.88rem !important;
     padding: 0.45rem 0.9rem !important;
 }
@@ -168,26 +194,32 @@ header[data-testid="stHeader"] {
     border-color: rgba(96, 165, 250, 0.55) !important;
 }
 
-/* ======================== Result Action Buttons ======================== */
 .st-key-download_md_btn button {
     background: linear-gradient(135deg, #16a34a, #22c55e) !important;
     border: none !important;
     border-radius: 12px !important;
     color: #ffffff !important;
-    font-weight: 800 !important;
+    font-weight: 700 !important;
     box-shadow: 0 12px 28px rgba(34, 197, 94, 0.25) !important;
 }
 
+/* ======================== Tabs & White Brochure Sheet ======================== */
 .st-key-result_section button[data-baseweb="tab"] {
     color: #cbd5e1;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .st-key-result_section button[data-baseweb="tab"][aria-selected="true"] {
     color: #93c5fd;
+    font-weight: 600;
 }
 
-/* ======================== White Brochure Result Sheet ======================== */
+.st-key-result_section [data-testid="stMarkdownContainer"],
+.st-key-result_section [data-testid="stMarkdownContainer"] p,
+.st-key-result_section [data-testid="stMarkdownContainer"] li {
+    color: #e2e8f0;
+}
+
 .st-key-pdf_sheet {
     background: #ffffff;
     color: #1f2937;
@@ -207,32 +239,29 @@ header[data-testid="stHeader"] {
 
 .st-key-pdf_sheet [data-testid="stMarkdownContainer"] h1 {
     color: #0f172a !important;
-    font-size: 1.9rem !important;
+    font-size: 1.85rem !important;
     font-weight: 800 !important;
     border-bottom: 3px solid #2563eb;
     padding-bottom: 10px;
-    margin-top: 0 !important;
-    margin-bottom: 18px !important;
+    margin: 0 0 18px 0 !important;
 }
 
 .st-key-pdf_sheet [data-testid="stMarkdownContainer"] h2 {
     color: #0f172a !important;
-    font-size: 1.32rem !important;
-    font-weight: 800 !important;
+    font-size: 1.3rem !important;
+    font-weight: 700 !important;
     background: #eff6ff;
     border-left: 5px solid #2563eb;
     border-radius: 10px;
     padding: 10px 14px;
-    margin-top: 26px !important;
-    margin-bottom: 12px !important;
+    margin: 26px 0 12px 0 !important;
 }
 
 .st-key-pdf_sheet [data-testid="stMarkdownContainer"] h3 {
     color: #1d4ed8 !important;
     font-size: 1.08rem !important;
     font-weight: 700 !important;
-    margin-top: 18px !important;
-    margin-bottom: 8px !important;
+    margin: 18px 0 8px 0 !important;
 }
 
 .st-key-pdf_sheet [data-testid="stMarkdownContainer"] strong {
@@ -288,7 +317,7 @@ header[data-testid="stHeader"] {
     .st-key-planner_card,
     .st-key-result_section,
     .st-key-pdf_sheet {
-        padding: 18px 18px;
+        padding: 18px;
         border-radius: 20px;
     }
 

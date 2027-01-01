@@ -1,4 +1,4 @@
-"""Thin Streamlit orchestrator for WayfareOS V2 (with V1 mode toggle)."""
+"""Thin Streamlit orchestrator for WayfareOS."""
 
 import logging
 import os
@@ -8,7 +8,7 @@ import streamlit as st
 from wayfareos.components.planner_input import render_planner_input
 from wayfareos.components.results_view import render_results_view
 from wayfareos.components.sidebar import WORKFLOW_MODES, render_sidebar
-from wayfareos.components.styles import TRIPMATE_CSS
+from wayfareos.components.styles import APP_CSS
 from wayfareos.config import setup_logging
 from wayfareos.core.graphs.v1_graph import run_travel_agent
 from wayfareos.core.graphs.v2_graph import run_travel_agent_v2
@@ -61,15 +61,14 @@ def _request_mcp_health_check() -> None:
 
 
 def run_app() -> None:
-    """Render and coordinate the WayfareOS V2 Streamlit interface."""
+    """Render and coordinate the WayfareOS Streamlit interface."""
     setup_logging()
     st.set_page_config(
-        page_title="WayfareOS — AI Travel Planner",
-        page_icon="✈️",
+        page_title="WayfareOS - Travel Planner",
         layout="wide",
         initial_sidebar_state="collapsed",
     )
-    st.markdown(TRIPMATE_CSS, unsafe_allow_html=True)
+    st.markdown(APP_CSS, unsafe_allow_html=True)
     _init_session_state()
 
     if st.session_state[CHECK_MCP_FLAG_KEY]:
@@ -89,41 +88,44 @@ def run_app() -> None:
     version_tag = "V2" if use_v2 else "V1"
 
     st.markdown(
-        f"""
-        <section class="wf-hero">
-            <div class="wf-badge">
-                ✈️ WayfareOS {version_tag} — Multi-Agent Travel Planner with LangGraph &amp; MCP
-            </div>
-            <h1>Plan Your Perfect Trip with AI</h1>
+        """
+        <header class="wf-masthead">
+            <div class="wf-wordmark">WayfareOS</div>
+            <h1>Plan your next trip</h1>
             <p>
-                Search flights, discover hotels, check live weather via MCP,
-                and generate a complete travel itinerary.
+                Enter a route, trip length, and budget to build a practical
+                day-by-day plan with flights, hotels, and weather.
             </p>
-        </section>
+        </header>
         """,
         unsafe_allow_html=True,
     )
 
-    submitted, user_prompt = render_planner_input(prompt_key=PROMPT_KEY)
+    submitted, user_prompt = render_planner_input(
+        prompt_key=PROMPT_KEY,
+        mode_label=f"Mode: {version_tag}",
+    )
 
     if submitted:
         cleaned_prompt = user_prompt.strip()
         st.session_state[ERROR_KEY] = None
 
         if not cleaned_prompt:
-            st.session_state[ERROR_KEY] = "Please enter your travel request first."
+            st.session_state[ERROR_KEY] = "Please enter a trip request first."
         elif not os.getenv("GROQ_API_KEY", "").strip():
             st.session_state[ERROR_KEY] = (
-                "GROQ_API_KEY is missing. Please configure it in your .env file."
+                "GROQ_API_KEY is missing. Add it to your .env file and restart."
             )
         elif not os.getenv("GROQ_MODEL", "").strip():
-            st.session_state[ERROR_KEY] = "GROQ_MODEL is missing. Please set it in your .env file."
+            st.session_state[ERROR_KEY] = (
+                "GROQ_MODEL is missing. Set it in your .env file and restart."
+            )
         else:
             runner = run_travel_agent_v2 if use_v2 else run_travel_agent
             spinner_text = (
-                "Planning flights, hotels, weather (MCP), and itinerary..."
+                "Fetching flights, hotels, and weather..."
                 if use_v2
-                else "Planning flights, hotels, and itinerary..."
+                else "Fetching flights and hotels..."
             )
             try:
                 with st.spinner(spinner_text):
@@ -144,14 +146,13 @@ def run_app() -> None:
                 )
                 if is_rate_limit_error(exc):
                     st.session_state[ERROR_KEY] = (
-                        "Groq rate limit reached (output tokens per minute exceeded). "
-                        "Wait ~60 seconds, set GROQ_MAX_TOKENS=900 in .env, or switch "
-                        "GROQ_MODEL, then try again."
+                        "Groq rate limit reached. Wait about 60 seconds, "
+                        "set GROQ_MAX_TOKENS in .env, or change GROQ_MODEL, then retry."
                     )
                 else:
                     st.session_state[ERROR_KEY] = (
-                        "Something went wrong while generating your travel plan. "
-                        "Please check server logs and API connectivity, then try again."
+                        "Could not generate the plan right now. "
+                        "Check the terminal logs and API keys, then try again."
                     )
 
     render_results_view(
@@ -162,8 +163,7 @@ def run_app() -> None:
     st.markdown(
         """
         <div class="wf-footer">
-            Built with Python, uv, Streamlit, LangGraph, Groq, Tavily, AviationStack,
-            OpenWeather and MCP
+            WayfareOS. Built with Python, Streamlit, and LangGraph.
         </div>
         """,
         unsafe_allow_html=True,
