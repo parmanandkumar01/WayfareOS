@@ -81,11 +81,21 @@ def make_mcp_flight_agent(
         except Exception as exc:
             sanitized = sanitize_mcp_error(exc)
             logger.exception("AviationStack MCP failed (%s); trying REST fallback.", sanitized)
-            fallback_data = fallback_resolver(query)
-            flight_data = (
-                f"{fallback_data}\n\n"
-                "_Note: Flight MCP was temporarily unavailable, so direct REST fallback was used._"
-            )
+            try:
+                fallback_data = fallback_resolver(query)
+                flight_data = (
+                    f"{fallback_data}\n\n"
+                    "_Note: Flight MCP was temporarily unavailable, "
+                    "so direct REST fallback was used._"
+                )
+            except Exception as fallback_exc:
+                fallback_err = sanitize_mcp_error(fallback_exc)
+                logger.exception("Flight REST fallback also failed (%s).", fallback_err)
+                flight_data = (
+                    "Live flight search is temporarily unavailable. "
+                    "Provide general route and airline guidance and mark it clearly "
+                    "as non-live advice."
+                )
 
         return {
             "flight_results": flight_data,

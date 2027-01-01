@@ -75,11 +75,21 @@ def make_mcp_hotel_agent(
         except Exception as exc:
             sanitized = sanitize_mcp_error(exc)
             logger.exception("Tavily MCP failed (%s); trying SDK fallback.", sanitized)
-            fallback_data = fallback_resolver(hotel_query)
-            hotel_data = (
-                f"{fallback_data}\n\n"
-                "_Note: Hotel MCP was temporarily unavailable, so direct Tavily SDK was used._"
-            )
+            try:
+                fallback_data = fallback_resolver(hotel_query)
+                hotel_data = (
+                    f"{fallback_data}\n\n"
+                    "_Note: Hotel MCP was temporarily unavailable, "
+                    "so direct Tavily SDK was used._"
+                )
+            except Exception as fallback_exc:
+                fallback_err = sanitize_mcp_error(fallback_exc)
+                logger.exception("Hotel SDK fallback also failed (%s).", fallback_err)
+                hotel_data = (
+                    "Live hotel search is temporarily unavailable. "
+                    "Provide general accommodation and neighborhood guidance and mark it "
+                    "clearly as non-live advice."
+                )
 
         return {
             "hotel_results": hotel_data,
