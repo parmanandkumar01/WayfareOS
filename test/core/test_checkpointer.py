@@ -27,6 +27,90 @@ def test_get_llm_requires_api_key_and_model(clean_env: pytest.MonkeyPatch) -> No
     with pytest.raises(ValueError, match="GROQ_MODEL"):
         llm.get_llm()
 
+    clean_env.setenv("LLM_PROVIDER", "gemini")
+    with pytest.raises(ValueError, match="GEMINI_API_KEY"):
+        llm.get_llm()
+
+    clean_env.setenv("GEMINI_API_KEY", "dummy-gemini")
+    with pytest.raises(ValueError, match="GEMINI_MODEL"):
+        llm.get_llm()
+
+
+def test_get_llm_provider_auto_detects_and_validates(
+    clean_env: pytest.MonkeyPatch,
+) -> None:
+    assert llm.get_llm_provider() == "groq"
+
+    clean_env.setenv("GEMINI_API_KEY", "dummy-gemini")
+    assert llm.get_llm_provider() == "gemini"
+
+    clean_env.setenv("LLM_PROVIDER", "groq")
+    assert llm.get_llm_provider() == "groq"
+
+    clean_env.setenv("LLM_PROVIDER", "invalid_provider")
+    with pytest.raises(ValueError, match="Unsupported LLM_PROVIDER"):
+        llm.get_llm_provider()
+
+
+def test_get_llm_supports_gemini_and_refreshes_on_change(
+    clean_env: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    created: list[tuple[str, str, int | None]] = []
+
+    class _StubGemini:
+        def __init__(
+            self,
+            model: str,
+            google_api_key: str,
+            max_output_tokens: int | None = None,
+        ) -> None:
+            created.append((model, google_api_key, max_output_tokens))
+
+    monkeypatch.setattr(llm, "ChatGoogleGenerativeAI", _StubGemini)
+    monkeypatch.setattr(llm, "configure_ssl", lambda: "dummy-ca.pem")
+
+    clean_env.setenv("LLM_PROVIDER", "gemini")
+    clean_env.setenv("GEMINI_API_KEY", "gem-key")
+    clean_env.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+
+    first = llm.get_llm()
+    second = llm.get_llm()
+    assert first is second
+
+    clean_env.setenv("GEMINI_MAX_TOKENS", "1024")
+    third = llm.get_llm()
+    assert third is not first
+    assert created == [
+        ("gemini-3.5-flash-lite", "gem-key", None),
+        ("gemini-3.5-flash-lite", "gem-key", 1024),
+    ]
+
+
+def test_invoke_text_handles_gemini_block_list() -> None:
+    class _BlockLLM:
+        def invoke(self, messages: list[Any]) -> Any:
+            return type(
+                "_Resp",
+                (),
+                {
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": "Clean itinerary text",
+                            "extras": {"signature": "opaque"},
+                        }
+                    ]
+                },
+            )()
+
+    assert llm.invoke_text(_BlockLLM(), "sys", "user") == "Clean itinerary text"
+
+
+def test_is_rate_limit_error_detects_gemini_quota_exhausted() -> None:
+    assert llm.is_rate_limit_error(RuntimeError("429 RESOURCE_EXHAUSTED")) is True
+    assert llm.is_rate_limit_error(RuntimeError("plain failure")) is False
+
 
 def test_get_llm_caches_and_refreshes_on_change(
     clean_env: pytest.MonkeyPatch,

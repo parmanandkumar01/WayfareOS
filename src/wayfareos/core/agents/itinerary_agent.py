@@ -8,17 +8,19 @@ from wayfareos.core.llm import get_llm, invoke_text
 from wayfareos.core.state import StateNodeFn, TravelState
 
 ITINERARY_SYSTEM_PROMPT: str = (
-    "You are an experienced human travel planner drafting concise, realistic day plans. "
+    "You are an experienced human travel planner drafting structured, scannable day plans. "
+    "Always format output in clean Markdown using a title heading (#), section headings (##), "
+    "day subheadings (###), bullet lists, and **bold** labels. "
     "Write plainly and specifically. Never use AI filler openings ('Certainly!', 'Here is...'), "
     "travel clichés ('vibrant', 'bustling', 'hidden gem', 'unforgettable', 'tapestry'), "
-    "or closing pleasantries."
+    "emojis, or closing pleasantries."
 )
 
 
 def make_itinerary_agent(
     llm: Any | None = None,
 ) -> StateNodeFn:
-    """Build the itinerary generator node (includes weather when available)."""
+    """Build the itinerary generator node (includes weather/budget when available)."""
 
     def itinerary_agent(state: TravelState) -> dict[str, Any]:
         active_llm = llm if llm is not None else get_llm()
@@ -37,14 +39,35 @@ def make_itinerary_agent(
             f"Hotel Results:\n{state.get('hotel_results', '')}\n"
             f"{weather_block}"
             f"{budget_block}\n"
-            "Rules:\n"
-            "- Start straight with Day 1 (no intro or outro paragraph).\n"
-            "- Group nearby sights together to save transit time and money.\n"
-            "- Include concrete timing hints and realistic local meal/area suggestions.\n"
-            "- Adjust outdoor timing/packing hints if weather data is provided.\n"
-            "- Align choices with the budget analysis when provided.\n"
+            "Required Markdown structure (follow strictly):\n\n"
+            "# <Destination> - <N>-Day Draft Itinerary\n\n"
+            "## Trip Overview\n"
+            "- **Route:** <origin to destination>\n"
+            "- **Duration:** <N days>\n"
+            "- **Budget Target:** <stated budget or approximate range>\n"
+            "- **Suggested Base:** <area(s) to stay>\n\n"
+            "## Day-by-Day Plan\n\n"
+            "### Day 1: <Short Location or Theme>\n"
+            "- **Arrival / Transit:** <airport transfer and check-in>\n"
+            "- **Afternoon:** <nearby activity or walk>\n"
+            "- **Evening & Dinner:** <area, meal idea, approx cost if budget given>\n\n"
+            "### Day 2: <Short Location or Theme>\n"
+            "- **Morning:** <specific sight and timing tip>\n"
+            "- **Afternoon:** <nearby sights grouped together>\n"
+            "- **Evening & Dinner:** <area and meal suggestion>\n\n"
+            "(Continue the same `### Day N: <Theme>` heading and bold bullet structure "
+            "for every single day.)\n\n"
+            "## Practical Notes\n"
+            "- **Transit:** <key train/pass/transfer tip>\n"
+            "- **Booking Tip:** <what to reserve early>\n"
+            "- **Budget Watch:** <main cost-saving reminder>\n\n"
+            "Formatting rules:\n"
+            "- Start straight with `#`. Zero intro or outro paragraphs.\n"
+            "- NEVER write a day as a single flat paragraph.\n"
+            "- Always bold key labels like **Morning:**, **Afternoon:**, **Evening:**, "
+            "**Transit:**, **Dinner:**, and key place names or costs where helpful.\n"
             "- Never invent exact flight ticket prices or hotel URLs.\n"
-            "- Keep it tight and practical (under 350 words)."
+            "- No emojis. Keep it crisp and scannable (roughly 350-500 words)."
         )
         itinerary_text = invoke_text(
             active_llm,

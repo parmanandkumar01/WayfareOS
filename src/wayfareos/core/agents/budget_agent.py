@@ -31,11 +31,15 @@ def make_budget_agent(
             f"Flight Results:\n{state.get('flight_results', '')}\n\n"
             f"Hotel Results:\n{state.get('hotel_results', '')}\n\n"
             f"Weather Results:\n{state.get('weather_results', '')}\n\n"
-            "Return concise Markdown (under 220 words):\n"
-            "1. Compact table: Category | Approx Cost | Notes\n"
-            "2. Main budget risk areas\n"
-            "3. 2-3 specific money-saving adjustments\n"
-            "4. Overall feasibility (Feasible / Tight / Stretch)"
+            "Return clean structured Markdown (under 240 words, no emojis):\n"
+            "### Cost Breakdown (Approximate)\n"
+            "- Compact table: Category | Approx Cost | Notes (end with **Total** row)\n\n"
+            "### Main Risk Areas\n"
+            "- **<Risk>:** concise note\n\n"
+            "### Money-Saving Adjustments\n"
+            "- **<Action>:** concrete swap or timing change\n\n"
+            "### Verdict\n"
+            "- **Overall Feasibility:** Feasible / Tight / Stretch - one-line reason."
         )
 
         try:

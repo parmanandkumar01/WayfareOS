@@ -10,11 +10,13 @@ from wayfareos.config import get_default_origin_iata, get_env_status
 # ======================== Constants ========================
 
 WORKFLOW_MODES: tuple[str, ...] = (
+    "V3 (Supervisor, Guardrails, HITL)",
     "V2 (MCP and weather)",
     "V1 (Direct APIs)",
 )
 
 KEY_LABELS: tuple[tuple[str, str], ...] = (
+    ("GEMINI_API_KEY", "Gemini"),
     ("GROQ_API_KEY", "Groq"),
     ("AVIATIONSTACK_API_KEY", "AviationStack"),
     ("TAVILY_API_KEY", "Tavily"),

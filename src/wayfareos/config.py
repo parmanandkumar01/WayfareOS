@@ -27,6 +27,7 @@ DEFAULT_SQLITE_PATH: Path = DATA_DIR / "wayfareos.db"
 DEFAULT_ORIGIN_FALLBACK: str = "DEL"
 
 ENV_KEYS: tuple[str, ...] = (
+    "GEMINI_API_KEY",
     "GROQ_API_KEY",
     "AVIATIONSTACK_API_KEY",
     "TAVILY_API_KEY",

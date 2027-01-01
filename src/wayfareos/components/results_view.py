@@ -17,9 +17,18 @@ def build_export_filename(thread_id: str) -> str:
 
 
 def _render_report_sheet(content: str, fallback: str) -> None:
-    """Render Markdown inside a clean light report panel."""
+    """Render Markdown inside a clean white brochure panel."""
     with st.container(key="pdf_sheet"):
         st.markdown(content or fallback)
+
+
+def _result_heading(result: Mapping[str, Any]) -> str:
+    """Choose a clear heading reflecting guardrail, draft, or final state."""
+    if not bool(result.get("guardrail_allowed", True)):
+        return "Request blocked"
+    if bool(result.get("requires_approval")):
+        return "Draft travel plan"
+    return "Travel plan"
 
 
 # ======================== Results Renderer ========================
@@ -41,11 +50,15 @@ def render_results_view(
     flight_results = str(result.get("flight_results", ""))
     hotel_results = str(result.get("hotel_results", ""))
     weather_results = str(result.get("weather_results", ""))
+    budget_results = str(result.get("budget_results", ""))
     itinerary = str(result.get("itinerary", ""))
     llm_calls = int(result.get("llm_calls", 0))
-    workflow_label = str(result.get("workflow_version", "V2"))
+    workflow_label = str(result.get("workflow_version", "V3"))
+    heading = _result_heading(result)
+
     safe_thread_text = html.escape(thread_id or "-")
     safe_mode_text = html.escape(workflow_label)
+    safe_heading = html.escape(heading)
 
     with st.container(key="result_section"):
         header_col, action_col = st.columns(
@@ -57,7 +70,7 @@ def render_results_view(
                 f"""
                 <div class="wf-card-header" style="margin-bottom: 6px;">
                     <div>
-                        <h2>Travel plan</h2>
+                        <h2>{safe_heading}</h2>
                         <p>
                             Thread: {safe_thread_text} |
                             Mode: {safe_mode_text} |
@@ -77,12 +90,13 @@ def render_results_view(
                 width="stretch",
             )
 
-        tab_plan, tab_flights, tab_hotels, tab_weather, tab_itinerary = st.tabs(
+        tab_plan, tab_flights, tab_hotels, tab_weather, tab_budget, tab_itinerary = st.tabs(
             [
                 "Itinerary",
                 "Flights",
                 "Hotels",
                 "Weather",
+                "Budget",
                 "Working notes",
             ]
         )
@@ -106,8 +120,12 @@ def render_results_view(
 
         with tab_weather:
             st.markdown(
-                weather_results
-                or "Weather lookup runs when version V2 (MCP and weather) is selected."
+                weather_results or "Weather lookup runs in V2 and V3 workflow modes when selected."
+            )
+
+        with tab_budget:
+            st.markdown(
+                budget_results or "Budget analysis runs in V3 mode when selected by the supervisor."
             )
 
         with tab_itinerary:

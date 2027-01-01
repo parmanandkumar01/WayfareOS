@@ -203,6 +203,102 @@ header[data-testid="stHeader"] {
     box-shadow: 0 12px 28px rgba(34, 197, 94, 0.25) !important;
 }
 
+/* ======================== V3 Execution Plan & HITL Cards ======================== */
+.st-key-execution_plan_card,
+.st-key-approval_card {
+    background: rgba(15, 23, 42, 0.76);
+    border: 1px solid rgba(148, 163, 184, 0.26);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(18px);
+    border-radius: 24px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+}
+
+.st-key-approval_card {
+    border-color: rgba(96, 165, 250, 0.42);
+}
+
+.wf-guardrail-pass {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.32);
+    color: #86efac;
+    font-size: 0.83rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.wf-guardrail-block {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.38);
+    color: #fca5a5;
+    font-size: 0.83rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.wf-agent-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.wf-chip {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.18);
+    border: 1px solid rgba(96, 165, 250, 0.38);
+    color: #dbeafe;
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.wf-meta-line {
+    color: #94a3b8;
+    font-size: 0.9rem;
+    margin-top: 10px;
+    line-height: 1.5;
+}
+
+.st-key-approval_card textarea {
+    background: rgba(2, 6, 23, 0.68) !important;
+    border: 1px solid rgba(148, 163, 184, 0.28) !important;
+    border-radius: 16px !important;
+    color: #f8fafc !important;
+    padding: 14px 16px !important;
+}
+
+.st-key-approve_btn button {
+    background: linear-gradient(135deg, #16a34a, #22c55e) !important;
+    border: none !important;
+    border-radius: 12px !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+}
+
+.st-key-revise_btn button {
+    background: rgba(30, 41, 59, 0.85) !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+    border-radius: 12px !important;
+    color: #e2e8f0 !important;
+    font-weight: 600 !important;
+}
+
+.st-key-revise_btn button:hover {
+    background: rgba(59, 130, 246, 0.22) !important;
+    border-color: rgba(96, 165, 250, 0.55) !important;
+}
+
 /* ======================== Tabs & White Brochure Sheet ======================== */
 .st-key-result_section button[data-baseweb="tab"] {
     color: #cbd5e1;
@@ -259,13 +355,25 @@ header[data-testid="stHeader"] {
 
 .st-key-pdf_sheet [data-testid="stMarkdownContainer"] h3 {
     color: #1d4ed8 !important;
-    font-size: 1.08rem !important;
+    font-size: 1.06rem !important;
     font-weight: 700 !important;
-    margin: 18px 0 8px 0 !important;
+    margin: 20px 0 8px 0 !important;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.st-key-pdf_sheet [data-testid="stMarkdownContainer"] ul,
+.st-key-pdf_sheet [data-testid="stMarkdownContainer"] ol {
+    margin: 6px 0 14px 20px !important;
+    padding-left: 4px !important;
+}
+
+.st-key-pdf_sheet [data-testid="stMarkdownContainer"] li {
+    margin-bottom: 6px !important;
 }
 
 .st-key-pdf_sheet [data-testid="stMarkdownContainer"] strong {
-    color: #111827 !important;
+    color: #0f172a !important;
     font-weight: 700 !important;
 }
 
