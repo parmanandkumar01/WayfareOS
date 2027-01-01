@@ -7,7 +7,12 @@ from langchain_core.messages import AIMessage
 from wayfareos.core.llm import get_llm, invoke_text
 from wayfareos.core.state import StateNodeFn, TravelState
 
-ITINERARY_SYSTEM_PROMPT: str = "You are an expert travel planner."
+ITINERARY_SYSTEM_PROMPT: str = (
+    "You are an experienced human travel planner drafting concise, realistic day plans. "
+    "Write plainly and specifically. Never use AI filler openings ('Certainly!', 'Here is...'), "
+    "travel clichés ('vibrant', 'bustling', 'hidden gem', 'unforgettable', 'tapestry'), "
+    "or closing pleasantries."
+)
 
 
 def make_itinerary_agent(
@@ -18,12 +23,16 @@ def make_itinerary_agent(
     def itinerary_agent(state: TravelState) -> dict[str, Any]:
         active_llm = llm if llm is not None else get_llm()
         prompt = (
-            "Create a complete travel itinerary.\n\n"
+            "Draft a realistic, budget-aware day-by-day itinerary using the facts below.\n\n"
             f"User Query:\n{state['user_query']}\n\n"
             f"Flight Results:\n{state['flight_results']}\n\n"
             f"Hotel Results:\n{state['hotel_results']}\n\n"
-            "Make the itinerary practical, budget-aware, and easy to follow. "
-            "Keep it concise (under 350 words)."
+            "Rules:\n"
+            "- Start straight with Day 1 (no intro or outro paragraph).\n"
+            "- Group nearby sights together to save transit time and money.\n"
+            "- Include concrete timing hints and realistic local meal/area suggestions.\n"
+            "- Never invent exact flight ticket prices or hotel URLs.\n"
+            "- Keep it tight and practical (under 350 words)."
         )
         itinerary_text = invoke_text(
             active_llm,

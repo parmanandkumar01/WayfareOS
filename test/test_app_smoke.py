@@ -15,14 +15,12 @@ def test_build_export_filename_sanitizes_thread_id() -> None:
     assert build_export_filename("!!!") == "wayfareos_plan_trip.md"
 
 
-def test_app_renders_empty_state_and_handles_quick_prompt() -> None:
+def test_app_renders_hero_and_handles_quick_prompt() -> None:
     app_test = AppTest.from_file(MAIN_PATH)
     app_test.run(timeout=10)
 
     assert not app_test.exception
-    assert len(app_test.title) == 1
-    assert "Plan Your Perfect Trip" in app_test.title[0].value
-    assert len(app_test.info) == 1
+    assert any("Plan Your Perfect Trip with AI" in md.value for md in app_test.markdown)
 
     japan_btn = next(btn for btn in app_test.button if btn.label == "Japan Trip")
     japan_btn.click().run(timeout=10)
@@ -37,9 +35,9 @@ def test_app_shows_friendly_error_on_empty_submit() -> None:
     app_test = AppTest.from_file(MAIN_PATH)
     app_test.run(timeout=10)
 
-    submit_btn = next(btn for btn in app_test.button if btn.label == "Generate Travel Plan")
+    submit_btn = next(btn for btn in app_test.button if btn.label == "Generate Plan")
     submit_btn.click().run(timeout=10)
 
     assert not app_test.exception
     assert len(app_test.error) == 1
-    assert "enter a travel request" in app_test.error[0].value.lower()
+    assert "enter your travel request" in app_test.error[0].value.lower()

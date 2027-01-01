@@ -8,6 +8,7 @@ import streamlit as st
 from wayfareos.components.planner_input import render_planner_input
 from wayfareos.components.results_view import render_results_view
 from wayfareos.components.sidebar import render_sidebar
+from wayfareos.components.styles import TRIPMATE_CSS
 from wayfareos.config import setup_logging
 from wayfareos.core.graphs.v1_graph import run_travel_agent
 from wayfareos.core.llm import is_rate_limit_error
@@ -53,7 +54,9 @@ def run_app() -> None:
         page_title="WayfareOS — AI Travel Planner",
         page_icon="✈️",
         layout="wide",
+        initial_sidebar_state="collapsed",
     )
+    st.markdown(TRIPMATE_CSS, unsafe_allow_html=True)
     _init_session_state()
 
     render_sidebar(
@@ -61,11 +64,20 @@ def run_app() -> None:
         on_new_trip=_reset_trip_session,
     )
 
-    st.caption("✈️ WAYFAREOS · V1 MULTI-AGENT TRAVEL PLANNER")
-    st.title("Plan Your Perfect Trip with AI")
-    st.write(
-        "Search live flights, discover hotels, and generate a practical "
-        "day-by-day itinerary using LangGraph, Groq, AviationStack, and Tavily."
+    st.markdown(
+        """
+        <section class="wf-hero">
+            <div class="wf-badge">
+                ✈️ WayfareOS — A Multi-Agent Travel Planner with LangGraph
+            </div>
+            <h1>Plan Your Perfect Trip with AI</h1>
+            <p>
+                Search flights, discover hotels, and generate a complete travel
+                itinerary using a multi-agent LangGraph system.
+            </p>
+        </section>
+        """,
+        unsafe_allow_html=True,
     )
 
     submitted, user_prompt = render_planner_input(prompt_key=PROMPT_KEY)
@@ -75,7 +87,7 @@ def run_app() -> None:
         st.session_state[ERROR_KEY] = None
 
         if not cleaned_prompt:
-            st.session_state[ERROR_KEY] = "Please enter a travel request before generating a plan."
+            st.session_state[ERROR_KEY] = "Please enter your travel request first."
         elif not os.getenv("GROQ_API_KEY", "").strip():
             st.session_state[ERROR_KEY] = (
                 "GROQ_API_KEY is missing. Please configure it in your .env file."
@@ -115,5 +127,11 @@ def run_app() -> None:
         error_message=st.session_state[ERROR_KEY],
     )
 
-    st.divider()
-    st.caption("Built with Python, uv, Streamlit, LangGraph, Groq, AviationStack, and Tavily.")
+    st.markdown(
+        """
+        <div class="wf-footer">
+            Built with Python, uv, Streamlit, LangGraph, Groq, Tavily and AviationStack
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
