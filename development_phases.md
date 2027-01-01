@@ -121,9 +121,9 @@ Kabhi real API keys chat, logs, ya git mein print/commit nahi karni hain.
 
 | Phase | Milestone | Title | Key Dependencies Added | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **0** | Foundation | `uv` Setup, Config, Logging & Dev Gates | `python-dotenv`, `certifi`; dev: `pytest`, `ruff`, `ty` | ⏳ Pending |
-| **1** | **V1** | Flight Tool (AviationStack REST + NLP Route Parser) | `requests`, `airportsdata`, `pycountry` | ⏳ Pending |
-| **2** | **V1** | Hotel Tool (Lazy Tavily SDK Search) | `tavily-python` | ⏳ Pending |
+| **0** | Foundation | `uv` Setup, Config, Logging & Dev Gates | `python-dotenv`, `certifi`; dev: `pytest`, `ruff`, `ty` | ✅ Done |
+| **1** | **V1** | Flight Tool (AviationStack REST + NLP Route Parser) | `requests`, `airportsdata`, `pycountry` | ✅ Done |
+| **2** | **V1** | Hotel Tool (Lazy Tavily SDK Search) | `tavily-python` | ✅ Done |
 | **3** | **V1** | LangGraph V1 Workflow & Lazy Checkpointer | `langgraph`, `langchain-core`, `langchain-groq`, `langgraph-checkpoint-sqlite` *(opt extra: `postgres`)* | ⏳ Pending |
 | **4** | **V1** | Streamlit V1 UI & Components | `streamlit` | ⏳ Pending |
 | **5** | **V1** | V1 Verification, README & `v1.0.0` Gate | *(none)* | ⏳ Pending |

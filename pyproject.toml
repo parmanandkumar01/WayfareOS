@@ -17,6 +17,7 @@ dependencies = [
     "pycountry>=26.2.16",
     "python-dotenv>=1.2.5",
     "requests>=2.34.2",
+    "tavily-python>=0.8.5",
 ]
 
 [tool.hatch.build.targets.wheel]
