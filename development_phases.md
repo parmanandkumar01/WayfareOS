@@ -131,7 +131,7 @@ Kabhi real API keys chat, logs, ya git mein print/commit nahi karni hain.
 | **7** | **V2** | Isolated Multi-Server MCP Client & Sync Bridge | `langchain-mcp-adapters` | ✅ Done |
 | **8** | **V2** | LangGraph V2 Workflow (MCP + Weather Agent) | *(none)* | ✅ Done |
 | **9** | **V2** | Streamlit V2 UI (Weather & MCP Health) & `v2.0.0` Gate | *(none)* | ✅ Done |
-| **10** | **V3** | Input Guardrail & Supervisor Dynamic Routing | *(none)* | ⏳ Pending |
+| **10** | **V3** | Input Guardrail & Supervisor Dynamic Routing | *(none)* | ✅ Done |
 | **11** | **V3** | Budget Analyst Agent & Graceful MCP Fallbacks | *(none)* | ⏳ Pending |
 | **12** | **V3** | Human-in-the-Loop (`interrupt` / `Command(resume=...)`) | *(none)* | ⏳ Pending |
 | **13** | **V3** | Streamlit V3 UI (Execution Plan, Tabs & HITL Panel) | *(optional export pkg if needed, e.g. `fpdf2`)* | ⏳ Pending |

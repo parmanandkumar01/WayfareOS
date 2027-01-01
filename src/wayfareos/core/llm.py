@@ -1,5 +1,6 @@
-"""Lazy Groq LLM factory and text invocation helper."""
+"""Lazy Groq LLM factory, text invocation, and JSON extraction helpers."""
 
+import json
 import os
 from typing import Any
 
@@ -100,3 +101,17 @@ def invoke_text(
     )
     content = response.content
     return content if isinstance(content, str) else str(content)
+
+
+def extract_json_object(text: str) -> dict[str, Any]:
+    """Extract and parse the first complete JSON object from model output."""
+    start = text.find("{")
+    end = text.rfind("}")
+    if start == -1 or end == -1 or end < start:
+        raise ValueError("Model output did not contain a JSON object.")
+
+    parsed = json.loads(text[start : end + 1])
+    if not isinstance(parsed, dict):
+        raise TypeError("Parsed JSON payload must be an object.")
+
+    return parsed
