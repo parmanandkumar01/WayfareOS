@@ -127,7 +127,7 @@ Kabhi real API keys chat, logs, ya git mein print/commit nahi karni hain.
 | **3** | **V1** | LangGraph V1 Workflow & Lazy Checkpointer | `langgraph`, `langchain-core`, `langchain-groq`, `langgraph-checkpoint-sqlite` *(opt extra: `postgres`)* | ✅ Done |
 | **4** | **V1** | Streamlit V1 UI & Components | `streamlit` | ✅ Done |
 | **5** | **V1** | V1 Verification, README & `v1.0.0` Gate | *(none)* | ✅ Done |
-| **6** | **V2** | Custom OpenWeather FastMCP Server | `mcp` | ⏳ Pending |
+| **6** | **V2** | Custom OpenWeather FastMCP Server | `mcp` | ✅ Done |
 | **7** | **V2** | Isolated Multi-Server MCP Client & Sync Bridge | `langchain-mcp-adapters` | ⏳ Pending |
 | **8** | **V2** | LangGraph V2 Workflow (MCP + Weather Agent) | *(none)* | ⏳ Pending |
 | **9** | **V2** | Streamlit V2 UI (Weather & MCP Health) & `v2.0.0` Gate | *(none)* | ⏳ Pending |
