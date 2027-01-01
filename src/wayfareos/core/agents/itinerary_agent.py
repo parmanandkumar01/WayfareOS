@@ -1,4 +1,4 @@
-"""Itinerary planning specialist node for WayfareOS V1."""
+"""Itinerary planning specialist node for WayfareOS V1, V2, and V3."""
 
 from typing import Any
 
@@ -18,19 +18,24 @@ ITINERARY_SYSTEM_PROMPT: str = (
 def make_itinerary_agent(
     llm: Any | None = None,
 ) -> StateNodeFn:
-    """Build the V1 itinerary generator node."""
+    """Build the itinerary generator node (includes weather when available)."""
 
     def itinerary_agent(state: TravelState) -> dict[str, Any]:
         active_llm = llm if llm is not None else get_llm()
+        weather_text = state.get("weather_results", "").strip()
+        weather_block = f"\nWeather Results:\n{weather_text}\n" if weather_text else ""
+
         prompt = (
             "Draft a realistic, budget-aware day-by-day itinerary using the facts below.\n\n"
             f"User Query:\n{state['user_query']}\n\n"
-            f"Flight Results:\n{state['flight_results']}\n\n"
-            f"Hotel Results:\n{state['hotel_results']}\n\n"
+            f"Flight Results:\n{state.get('flight_results', '')}\n\n"
+            f"Hotel Results:\n{state.get('hotel_results', '')}\n"
+            f"{weather_block}\n"
             "Rules:\n"
             "- Start straight with Day 1 (no intro or outro paragraph).\n"
             "- Group nearby sights together to save transit time and money.\n"
             "- Include concrete timing hints and realistic local meal/area suggestions.\n"
+            "- Adjust outdoor timing/packing hints if weather data is provided.\n"
             "- Never invent exact flight ticket prices or hotel URLs.\n"
             "- Keep it tight and practical (under 350 words)."
         )

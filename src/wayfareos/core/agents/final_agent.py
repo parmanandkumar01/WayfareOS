@@ -1,4 +1,4 @@
-"""Final response formatting node for WayfareOS V1."""
+"""Final response formatting node for WayfareOS V1, V2, and V3."""
 
 from typing import Any
 
@@ -18,39 +18,78 @@ FINAL_SYSTEM_PROMPT: str = (
 
 def make_final_agent(
     llm: Any | None = None,
+    *,
+    include_weather: bool = False,
 ) -> StateNodeFn:
-    """Build the V1 final response formatter node."""
+    """Build the final brochure-style travel plan formatter node."""
 
     def final_agent(state: TravelState) -> dict[str, Any]:
         active_llm = llm if llm is not None else get_llm()
+        weather_text = state.get("weather_results", "").strip()
+        show_weather = include_weather or bool(weather_text)
+
+        if show_weather:
+            weather_data_block = (
+                f"\nWeather:\n{weather_text or 'No live weather data available.'}\n"
+            )
+            sections_block = (
+                "## 1. Trip Summary\n"
+                "- 2 concise plain-English lines summarizing the plan.\n"
+                "- A compact Markdown table with columns: Detail | Plan "
+                "(Route, Duration, Budget Target, Recommended Base Area, Pace).\n\n"
+                "## 2. Flight Information\n"
+                "- Crisp bullets summarizing real airlines/flights from the flight data.\n"
+                "- State plainly if live flight status data does not include ticket prices.\n\n"
+                "## 3. Hotel Suggestions\n"
+                "- Markdown table: Hotel | Area | Fit & Notes | Link "
+                "(use only real names/URLs from the hotel results; never invent URLs).\n\n"
+                "## 4. Weather & Packing\n"
+                "- Concise summary of current conditions/forecast + 2-3 practical packing tips.\n\n"
+                "## 5. Day-by-Day Itinerary\n"
+                "- For each day use `### Day N — Short Theme` followed by tight "
+                "`- **Morning:** ...`, `- **Afternoon:** ...`, `- **Evening:** ...` bullets.\n\n"
+                "## 6. Estimated Budget\n"
+                "- Markdown table: Category | Estimated Cost | Notes, "
+                "ending with a **Total** row.\n\n"
+                "## 7. Final Recommendations\n"
+                "- 4 to 5 concrete, local, money/time-saving tips.\n\n"
+            )
+        else:
+            weather_data_block = ""
+            sections_block = (
+                "## 1. Trip Summary\n"
+                "- 2 concise plain-English lines summarizing the plan.\n"
+                "- A compact Markdown table with columns: Detail | Plan "
+                "(Route, Duration, Budget Target, Recommended Base Area, Pace).\n\n"
+                "## 2. Flight Information\n"
+                "- Crisp bullets summarizing real airlines/flights from the flight data.\n"
+                "- State plainly if live flight status data does not include ticket prices.\n\n"
+                "## 3. Hotel Suggestions\n"
+                "- Markdown table: Hotel | Area | Fit & Notes | Link "
+                "(use only real names/URLs from the hotel results; never invent URLs).\n\n"
+                "## 4. Day-by-Day Itinerary\n"
+                "- For each day use `### Day N — Short Theme` followed by tight "
+                "`- **Morning:** ...`, `- **Afternoon:** ...`, `- **Evening:** ...` bullets.\n\n"
+                "## 5. Estimated Budget\n"
+                "- Markdown table: Category | Estimated Cost | Notes, "
+                "ending with a **Total** row.\n\n"
+                "## 6. Final Recommendations\n"
+                "- 4 to 5 concrete, local, money/time-saving tips.\n\n"
+            )
+
         prompt = (
             "Write the final client-ready travel plan using ONLY the data below "
             "(mark any price estimate clearly as approximate).\n\n"
             f"User Request:\n{state['user_query']}\n\n"
-            f"Flights:\n{state['flight_results']}\n\n"
-            f"Hotels:\n{state['hotel_results']}\n\n"
-            f"Draft Itinerary:\n{state['itinerary']}\n\n"
+            f"Flights:\n{state.get('flight_results', '')}\n\n"
+            f"Hotels:\n{state.get('hotel_results', '')}\n"
+            f"{weather_data_block}\n"
+            f"Draft Itinerary:\n{state.get('itinerary', '')}\n\n"
             "Use this exact clean Markdown structure (TripMate brochure format):\n\n"
             "# <Destination> — <N>-Day Travel Plan\n\n"
-            "## 1. Trip Summary\n"
-            "- 2 concise plain-English lines summarizing the plan.\n"
-            "- A compact Markdown table with columns: Detail | Plan "
-            "(Route, Duration, Budget Target, Recommended Base Area, Pace).\n\n"
-            "## 2. Flight Information\n"
-            "- Crisp bullets summarizing real airlines/flights from the flight data.\n"
-            "- State plainly if live flight status data does not include ticket prices.\n\n"
-            "## 3. Hotel Suggestions\n"
-            "- Markdown table: Hotel | Area | Fit & Notes | Link "
-            "(use only real names/URLs from the hotel results; never invent URLs).\n\n"
-            "## 4. Day-by-Day Itinerary\n"
-            "- For each day use `### Day N — Short Theme` followed by tight "
-            "`- **Morning:** ...`, `- **Afternoon:** ...`, `- **Evening:** ...` bullets.\n\n"
-            "## 5. Estimated Budget\n"
-            "- Markdown table: Category | Estimated Cost | Notes, ending with a **Total** row.\n\n"
-            "## 6. Final Recommendations\n"
-            "- 4 to 5 concrete, local, money/time-saving tips.\n\n"
+            f"{sections_block}"
             "Tone & length rules:\n"
-            "- Zero intro chatter before `#` and zero sign-off after section 6.\n"
+            "- Zero intro chatter before `#` and zero sign-off after the last section.\n"
             "- Minimal emojis (none in body paragraphs).\n"
             "- Stay crisp and scannable (roughly 450-650 words total)."
         )
