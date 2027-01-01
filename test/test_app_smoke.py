@@ -1,4 +1,4 @@
-"""Offline Streamlit smoke tests for WayfareOS V1 UI."""
+"""Offline Streamlit smoke tests for WayfareOS UI (V1 & V2 modes)."""
 
 from pathlib import Path
 
@@ -15,12 +15,13 @@ def test_build_export_filename_sanitizes_thread_id() -> None:
     assert build_export_filename("!!!") == "wayfareos_plan_trip.md"
 
 
-def test_app_renders_hero_and_handles_quick_prompt() -> None:
+def test_app_renders_v2_hero_mcp_button_and_quick_prompt() -> None:
     app_test = AppTest.from_file(MAIN_PATH)
     app_test.run(timeout=10)
 
     assert not app_test.exception
-    assert any("Plan Your Perfect Trip with AI" in md.value for md in app_test.markdown)
+    assert any("WayfareOS V2" in md.value for md in app_test.markdown)
+    assert any(btn.label == "Check MCP Connections" for btn in app_test.button)
 
     japan_btn = next(btn for btn in app_test.button if btn.label == "Japan Trip")
     japan_btn.click().run(timeout=10)

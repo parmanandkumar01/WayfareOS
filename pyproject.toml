@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "wayfareos"
-version = "1.0.0"
+version = "2.0.0"
 description = "WayfareOS — Multi-Agent AI Travel Planner built with LangGraph, MCP, and Streamlit."
 readme = "README.md"
 authors = [

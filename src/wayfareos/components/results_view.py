@@ -1,4 +1,4 @@
-"""TripMate-styled travel plan view with crisp white brochure card."""
+"""TripMate-styled travel plan view with Weather tab and brochure card."""
 
 import html
 import re
@@ -29,7 +29,7 @@ def render_results_view(
     result: Mapping[str, Any] | None,
     error_message: str | None,
 ) -> None:
-    """Render friendly error, empty hint, or TripMate-style result card."""
+    """Render friendly error or TripMate-style multi-tab result card."""
     if error_message:
         st.error(error_message)
 
@@ -40,9 +40,12 @@ def render_results_view(
     answer = str(result.get("answer", ""))
     flight_results = str(result.get("flight_results", ""))
     hotel_results = str(result.get("hotel_results", ""))
+    weather_results = str(result.get("weather_results", ""))
     itinerary = str(result.get("itinerary", ""))
     llm_calls = int(result.get("llm_calls", 0))
+    workflow_label = str(result.get("workflow_version", "V2"))
     safe_thread_text = html.escape(thread_id or "-")
+    safe_mode_text = html.escape(workflow_label)
 
     with st.container(key="result_section"):
         header_col, action_col = st.columns(
@@ -55,7 +58,11 @@ def render_results_view(
                 <div class="wf-card-header" style="margin-bottom: 6px;">
                     <div>
                         <h2>Your AI Travel Plan</h2>
-                        <p>Thread ID: {safe_thread_text} &nbsp;·&nbsp; LLM Calls: {llm_calls}</p>
+                        <p>
+                            Thread ID: {safe_thread_text}
+                            &nbsp;·&nbsp; Mode: {safe_mode_text}
+                            &nbsp;·&nbsp; LLM Calls: {llm_calls}
+                        </p>
                     </div>
                 </div>
                 """,
@@ -70,11 +77,12 @@ def render_results_view(
                 width="stretch",
             )
 
-        tab_plan, tab_flights, tab_hotels, tab_itinerary = st.tabs(
+        tab_plan, tab_flights, tab_hotels, tab_weather, tab_itinerary = st.tabs(
             [
                 "Travel Plan",
                 "Flights",
                 "Hotels",
+                "Weather",
                 "Draft Notes",
             ]
         )
@@ -95,6 +103,12 @@ def render_results_view(
 
         with tab_hotels:
             st.markdown(hotel_results or "No hotel data available.")
+
+        with tab_weather:
+            st.markdown(
+                weather_results
+                or "Weather lookup is enabled in **V2 (MCP + Weather)** workflow mode."
+            )
 
         with tab_itinerary:
             st.markdown(itinerary or "No draft itinerary available.")
